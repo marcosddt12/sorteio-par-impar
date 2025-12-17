@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Números Aleatórios</title>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --even-color: #3b82f6; /* Azul para pares */
+            --odd-color: #f97316;  /* Laranja para ímpares */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .control-group {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .control-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #6b7280;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: left;
+        }
+
+        .inputs-row {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            background-color: #fee2e2;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none; /* Escondido por padrão */
+        }
+
+        .results-area {
+            margin-top: 25px;
+            min-height: 80px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .dot-even { background-color: var(--even-color); }
+        .dot-odd { background-color: var(--odd-color); }
+
+        .numbers-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .number-ball {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .is-even { background-color: var(--even-color); }
+        .is-odd { background-color: var(--odd-color); }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Sorteio Personalizado</h1>
+
+        <!-- Configuração do Intervalo -->
+        <div class="control-group">
+            <div class="control-title">Intervalo</div>
+            <div class="inputs-row">
+                <div class="input-wrapper">
+                    <label for="minVal">Mínimo</label>
+                    <input type="number" id="minVal" value="1">
+                </div>
+                <div class="input-wrapper">
+                    <label for="maxVal">Máximo</label>
+                    <input type="number" id="maxVal" value="80">
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuração da Quantidade -->
+        <div class="control-group">
+            <div class="control-title">Quantidades</div>
+            <div class="inputs-row">
+                <div class="input-wrapper">
+                    <label for="qtdPares">Pares</label>
+                    <input type="number" id="qtdPares" value="2" min="0">
+                </div>
+                <div class="input-wrapper">
+                    <label for="qtdImpares">Ímpares</label>
+                    <input type="number" id="qtdImpares" value="3" min="0">
+                </div>
+            </div>
+        </div>
+
+        <button onclick="gerarNumeros()">Gerar Números</button>
+        
+        <div id="errorBox" class="error-msg"></div>
+
+        <div class="results-area">
+            <!-- Legenda -->
+            <div class="legend" id="legendBox" style="display:none;">
+                <span><span class="dot dot-even"></span>Pares</span>
+                <span><span class="dot dot-odd"></span>Ímpares</span>
+            </div>
+            
+            <!-- Bolinhas aparecerão aqui -->
+            <div id="resultContainer" class="numbers-container"></div>
+        </div>
+    </div>
+
+    <script>
+        function gerarNumeros() {
+            // 1. Obter valores dos inputs
+            const minVal = parseInt(document.getElementById('minVal').value);
+            const maxVal = parseInt(document.getElementById('maxVal').value);
+            const qtdPares = parseInt(document.getElementById('qtdPares').value);
+            const qtdImpares = parseInt(document.getElementById('qtdImpares').value);
+            
+            const errorBox = document.getElementById('errorBox');
+            const resultContainer = document.getElementById('resultContainer');
+            const legendBox = document.getElementById('legendBox');
+
+            // Limpar estados anteriores
+            errorBox.style.display = 'none';
+            resultContainer.innerHTML = '';
+            legendBox.style.display = 'none';
+
+            // 2. Validações Básicas
+            if (isNaN(minVal) || isNaN(maxVal) || isNaN(qtdPares) || isNaN(qtdImpares)) {
+                mostrarErro("Por favor, preencha todos os campos corretamente.");
+                return;
+            }
+
+            if (minVal > maxVal) {
+                mostrarErro("O valor mínimo não pode ser maior que o máximo.");
+                return;
+            }
+
+            // 3. Gerar os pools de números
+            let poolPares = [];
+            let poolImpares = [];
+
+            for (let i = minVal; i <= maxVal; i++) {
+                if (i % 2 === 0) {
+                    poolPares.push(i);
+                } else {
+                    poolImpares.push(i);
+                }
+            }
+
+            // 4. Verificar se há números suficientes
+            if (poolPares.length < qtdPares) {
+                mostrarErro(`Não há pares suficientes no intervalo. (Disponíveis: ${poolPares.length}, Pedidos: ${qtdPares})`);
+                return;
+            }
+
+            if (poolImpares.length < qtdImpares) {
+                mostrarErro(`Não há ímpares suficientes no intervalo. (Disponíveis: ${poolImpares.length}, Pedidos: ${qtdImpares})`);
+                return;
+            }
+
+            // 5. Sortear (Embaralhar e pegar os primeiros N)
+            const paresSorteados = embaralharArray(poolPares).slice(0, qtdPares);
+            const imparesSorteados = embaralharArray(poolImpares).slice(0, qtdImpares);
+
+            // 6. Juntar e Ordenar
+            let resultadoFinal = [...paresSorteados, ...imparesSorteados];
+            
+            // Ordenar numericamente (crescente)
+            resultadoFinal.sort((a, b) => a - b);
+
+            // 7. Exibir na tela
+            if (resultadoFinal.length > 0) {
+                legendBox.style.display = 'flex';
+                
+                resultadoFinal.forEach((num, index) => {
+                    const bola = document.createElement('div');
+                    bola.textContent = num;
+                    bola.className = 'number-ball';
+                    
+                    // Adicionar classe de cor baseada em par/impar
+                    if (num % 2 === 0) {
+                        bola.classList.add('is-even');
+                    } else {
+                        bola.classList.add('is-odd');
+                    }
+
+                    // Pequeno delay na animação para efeito cascata
+                    bola.style.animationDelay = `${index * 0.05}s`;
+
+                    resultContainer.appendChild(bola);
+                });
+            } else {
+                mostrarErro("Nenhum número solicitado (Quantidades são 0).");
+            }
+        }
+
+        // Função utilitária para embaralhar array (Fisher-Yates)
+        function embaralharArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function mostrarErro(msg) {
+            const errorBox = document.getElementById('errorBox');
+            errorBox.textContent = msg;
+            errorBox.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
